@@ -72,13 +72,16 @@ function Register() {
   }, []);
 
   const states = useMemo(() => {
-    if (!formData.country) return [];
+    const countryCode = isIndian ? "IN" : formData.country;
+    if (!countryCode) return [];
 
-    return State.getStatesOfCountry(formData.country).map(s => ({
+    return State.getStatesOfCountry(countryCode).map(s => ({
       value: s.isoCode,
       label: s.name
     }));
-  }, [formData.country]);
+  }, [formData.country, isIndian]);
+
+
   const schoolStates = useMemo(() => {
     if (!formData.schoolCountry) return [];
 
@@ -100,7 +103,7 @@ function Register() {
       return;
     }
     // alert("Registration Completed 🎉");
-    navigate("/results");
+    // navigate("/results");
     setShowModal(true);
 
     // const age = new Date().getFullYear() - new Date(formData.dob).getFullYear();
@@ -419,6 +422,7 @@ function Register() {
                     <input
                       type="email"
                       name="email"
+                      placeholder="Enter your email"
                       value={formData.email}
                       onChange={handleChange}
                       className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
@@ -502,8 +506,11 @@ function Register() {
 
                         <Select
                           options={countries}
-                          placeholder="Select Country"
+                          isSearchable={true}   // ✅ enable search
+                          placeholder="Search and select country"
+
                           value={countries.find(c => c.value === formData.country)}
+
                           onChange={(selected) =>
                             setFormData(prev => ({
                               ...prev,
@@ -512,7 +519,23 @@ function Register() {
                               state: ""
                             }))
                           }
+
+                          noOptionsMessage={() => "No country found"}
+
+                          styles={{
+                            control: (base, state) => ({
+                              ...base,
+                              minHeight: "44px",
+                              borderRadius: "0.5rem",
+                              borderColor: state.isFocused ? "#3b82f6" : "#d1d5db",
+                              boxShadow: state.isFocused ? "0 0 0 2px #3b82f6" : "none",
+                              "&:hover": {
+                                borderColor: "#3b82f6"
+                              }
+                            })
+                          }}
                         />
+
                       </div>
 
 
@@ -580,18 +603,19 @@ function Register() {
                       {/* DISTRICT */}
                       <div>
                         <label className="text-sm font-medium text-gray-700 mb-1">
-                          Pin code <span className="text-red-500"></span>
+                          Pin Code <span className="text-red-500"></span>
                         </label>
 
                         <input
                           type="text"
-                          name="district"
-                          value={formData.pincode}
+                          name="pincode"   // ✅ CORRECT
+                          value={formData.pincode || ""}
                           onChange={handleChange}
                           className="w-full h-[44px] px-4 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-500"
-                          placeholder="Enter district"
+                          placeholder="Enter pin code"
                         />
                       </div>
+
 
                       {/* PHONE */}
                       <div>
@@ -639,7 +663,7 @@ function Register() {
                 </div>
               </div>
             )}
-            {/* Step 2: School Details */}
+
             {/* Step 3: School Details */}
             {step === 3 && (
               <div className="space-y-6">
@@ -801,7 +825,7 @@ function Register() {
                       {/* DISTRICT */}
                       <div>
                         <label className="text-sm font-medium text-gray-700 mb-1">
-                          District <span className="text-red-500">*</span>
+                          District <span className="text-red-500"></span>
                         </label>
 
                         <input
@@ -1157,33 +1181,45 @@ function Register() {
 
             {/* Navigation Buttons */}
             <div className="flex justify-between pt-8 border-t">
-              <button
-                type="button"
-                disabled={step === 0}
-                onClick={() => setStep(step - 1)}
-                className={`px-6 py-3 rounded-lg font-medium transition ${step === 0 ? 'bg-gray-100 text-gray-400 cursor-not-allowed' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'}`}
-              >
-                ← Back
-              </button>
+  {/* BACK BUTTON */}
+  <button
+    type="button"
+    disabled={step === 0}
+    onClick={() => setStep(step - 1)}
+    className={`px-6 py-3 rounded-lg font-medium transition ${
+      step === 0
+        ? "bg-gray-100 text-gray-400 cursor-not-allowed"
+        : "bg-gray-200 text-gray-700 hover:bg-gray-300"
+    }`}
+  >
+    ← Back
+  </button>
 
-              {step < 5 ? (
-                <button
-                  type="button"
-                  onClick={() => setStep(step + 1)}
-                  className="px-8 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition shadow-md"
-                >
-                  Continue →
-                </button>
-              ) : (
-                <button
-                  type="submit"
-                  disabled={!allSocialDone}
-                  className={`px-8 py-3 rounded-lg font-medium transition ${allSocialDone ? 'bg-green-600 hover:bg-green-700 text-white shadow-md' : 'bg-gray-300 text-gray-500 cursor-not-allowed'}`}
-                >
-                  Complete Registration
-                </button>
-              )}
-            </div>
+  {/* IF NOT LAST STEP → SHOW CONTINUE */}
+  {step !== steps.length - 1 ? (
+    <button
+      type="button"
+      onClick={() => setStep(step + 1)}
+      className="px-8 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition shadow-md"
+    >
+      Continue →
+    </button>
+  ) : (
+    /* ONLY LAST STEP → COMPLETE REGISTRATION */
+    <button
+      type="submit"
+      disabled={!allSocialDone}
+      className={`px-8 py-3 rounded-lg font-medium transition ${
+        allSocialDone
+          ? "bg-green-600 hover:bg-green-700 text-white shadow-md"
+          : "bg-gray-300 text-gray-500 cursor-not-allowed"
+      }`}
+    >
+      Complete Registration
+    </button>
+  )}
+</div>
+
           </form>
         </div>
 

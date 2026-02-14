@@ -438,13 +438,12 @@ const isFormValid =
 
                     <label className="text-xs text-slate-600 leading-relaxed">
                       I agree to the{" "}
-                      <a
-                        href="/terms"
-                        target="_blank"
+                      <Link
+                        to="/terms"
                         className="text-blue-600 font-semibold hover:underline"
                       >
                         Terms & Conditions
-                      </a>{" "}
+                      </Link>
                       {/* and{" "} */}
                       {/* <a
                         href="/privacy"
